@@ -137,6 +137,7 @@ Route::middleware('auth')->prefix('juri')->group(function () {
     Route::get('/ranking', [JuriController::class, 'ranking']);
     Route::get('/ranking/{id}', [JuriController::class, 'rankingDetail']);
 
+
 });
     
     

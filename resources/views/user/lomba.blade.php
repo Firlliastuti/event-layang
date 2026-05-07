@@ -325,122 +325,111 @@
       <button class="filter-pill" onclick="filterLomba('finished', this)">Finished</button>
     </div>
 
-    <!-- LOMBA GRID -->
-    <div class="lomba-grid" id="lomba-grid">
+   <!-- LOMBA GRID -->
+<div class="lomba-grid" id="lomba-grid">
 
-      <!-- CARD 1 — Open, bisa diikuti -->
-      <div class="lomba-card reveal" data-status="open">
-        <div class="img-wrap">
-          🪁
-          <span class="badge-status open">OPEN</span>
-          <a href="/upload/1" class="img-overlay hover-only">
-            <span>Ikuti Lomba →</span>
-          </a>
-        </div>
-        <div class="card-body">
-          <h3>Layang Tradisional</h3>
-          <p>Kompetisi layang-layang tradisional khas nusantara dengan penilaian keaslian dan kreativitas motif.</p>
-          <div class="card-meta">
-            <span class="date">📅 2026-06-01</span>
-            <span class="quota">👥 12/50</span>
-          </div>
-        </div>
-      </div>
+@foreach($lomba as $item)
 
-      <!-- CARD 2 — Open, sudah joined -->
-      <div class="lomba-card reveal" data-status="open" style="transition-delay:.08s">
-        <div class="img-wrap">
-          🎨
-          <span class="badge-status open">OPEN</span>
-          <span class="badge-joined">JOINED</span>
-          <div class="img-overlay dim">Sudah Mengikuti</div>
-        </div>
-        <div class="card-body">
-          <h3>Layang Kreatif</h3>
-          <p>Bebas berkreasi dengan bentuk dan warna inovatif, dinilai dari originalitas dan daya tarik visual.</p>
-          <div class="card-meta">
-            <span class="date">📅 2026-06-10</span>
-            <span class="quota">👥 28/50</span>
-          </div>
-        </div>
-      </div>
+@php
+    $isFull = ($item->participants_count ?? 0) >= $item->max_participants;
 
-      <!-- CARD 3 — Full -->
-      <div class="lomba-card reveal" data-status="open" style="transition-delay:.16s">
-        <div class="img-wrap">
-          🏆
-          <span class="badge-status full">FULL</span>
-          <div class="img-overlay dim">Tidak Tersedia</div>
-        </div>
-        <div class="card-body">
-          <h3>Layang Beregu</h3>
-          <p>Kompetisi tim dengan formasi layang-layang yang memukau dan koordinasi antar anggota tim.</p>
-          <div class="card-meta">
-            <span class="date">📅 2026-06-15</span>
-            <span class="quota">👥 50/50</span>
-          </div>
-        </div>
-      </div>
+    $joined = \App\Models\Submission::where('user_id', auth()->id())
+        ->where('competition_id', $item->id)
+        ->exists();
+@endphp
 
-      <!-- CARD 4 — Closed -->
-      <div class="lomba-card reveal" data-status="closed" style="transition-delay:.24s">
-        <div class="img-wrap">
-          🌟
-          <span class="badge-status closed">CLOSED</span>
-          <div class="img-overlay dim">Tidak Tersedia</div>
-        </div>
-        <div class="card-body">
-          <h3>Layang Nusantara</h3>
-          <p>Kompetisi tematik layang-layang dengan nuansa budaya nusantara dari seluruh Indonesia.</p>
-          <div class="card-meta">
-            <span class="date">📅 2026-05-20</span>
-            <span class="quota">👥 40/40</span>
-          </div>
-        </div>
-      </div>
+<div class="lomba-card reveal" data-status="{{ $item->status }}">
 
-      <!-- CARD 5 — Finished -->
-      <div class="lomba-card reveal" data-status="finished" style="transition-delay:.32s">
-        <div class="img-wrap">
-          🎉
-          <span class="badge-status finished">FINISHED</span>
-          <div class="img-overlay dim">Tidak Tersedia</div>
-        </div>
-        <div class="card-body">
-          <h3>Layang Mini 2025</h3>
-          <p>Edisi tahun lalu — kompetisi layang-layang mini yang diikuti ratusan peserta dari seluruh Indonesia.</p>
-          <div class="card-meta">
-            <span class="date">📅 2025-12-01</span>
-            <span class="quota">👥 100/100</span>
-          </div>
-        </div>
-      </div>
+    <!-- IMAGE -->
+    <div class="img-wrap">
 
-      <!-- CARD 6 — Open -->
-      <div class="lomba-card reveal" data-status="open" style="transition-delay:.40s">
-        <div class="img-wrap">
-          🦅
-          <span class="badge-status open">OPEN</span>
-          <a href="/upload/6" class="img-overlay hover-only">
-            <span>Ikuti Lomba →</span>
-          </a>
-        </div>
-        <div class="card-body">
-          <h3>Layang Elang Emas</h3>
-          <p>Kategori premium dengan tema burung elang, dinilai dari kemiripan bentuk dan kemampuan terbang.</p>
-          <div class="card-meta">
-            <span class="date">📅 2026-07-01</span>
-            <span class="quota">👥 5/30</span>
-          </div>
-        </div>
-      </div>
+        <img
+            src="{{ asset('storage/'.$item->image) }}"
+            alt="{{ $item->name }}"
+        >
 
-    </div><!-- end grid -->
+        <!-- STATUS -->
+        @if($isFull)
 
-  </main>
+            <span class="badge-status full">
+                FULL
+            </span>
+
+        @else
+
+            <span class="badge-status {{ $item->status }}">
+                {{ strtoupper($item->status) }}
+            </span>
+
+        @endif
+
+
+        <!-- JOINED -->
+        @if($joined)
+
+            <span class="badge-joined">
+                JOINED
+            </span>
+
+        @endif
+
+
+        <!-- OVERLAY -->
+        @if($joined)
+
+            <div class="img-overlay dim">
+                Sudah Mengikuti
+            </div>
+
+        @elseif($item->status !== 'open' || $isFull)
+
+            <div class="img-overlay dim">
+                Tidak Tersedia
+            </div>
+
+        @else
+
+            <a href="/upload/{{ $item->id }}"
+               class="img-overlay hover-only">
+
+                <span>Ikuti Lomba →</span>
+
+            </a>
+
+        @endif
+
+    </div>
+
+    <!-- BODY -->
+    <div class="card-body">
+
+        <h3>
+            {{ $item->name }}
+        </h3>
+
+        <p>
+            {{ $item->description }}
+        </p>
+
+        <div class="card-meta">
+
+            <span class="date">
+                📅 {{ $item->start_date }}
+            </span>
+
+            <span class="quota">
+                👥 {{ $item->participants_count ?? 0 }}/{{ $item->max_participants }}
+            </span>
+
+        </div>
+
+    </div>
 
 </div>
 
+@endforeach
+
+</div>
 <script>
   // HAMBURGER
   let navOpen = false;

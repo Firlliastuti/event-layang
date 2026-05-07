@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Festival Layang 2026</title>
@@ -360,53 +361,6 @@
     line-height: 1.8;
   }
 
-  /* LOMBA */
-  .lomba-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 0 18px;
-  }
-  .lomba-card {
-    background: var(--card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-radius: var(--r);
-    box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.55);
-    overflow: hidden;
-    transition: transform .2s, box-shadow .2s;
-  }
-  .lomba-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.13); }
-  .lomba-card .img-wrap {
-    width: 100%;
-    aspect-ratio: 16/9;
-    background: linear-gradient(135deg, var(--sky), var(--grass));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 48px;
-    overflow: hidden;
-  }
-  .lomba-card .img-wrap img { width:100%; height:100%; object-fit:cover; }
-  .lomba-card .card-body { padding: 18px 18px 20px; }
-  .lomba-card h3 { font-family: var(--soft); font-weight: 700; font-size: 16px; color: var(--dark); }
-  .lomba-card p { font-size: 13px; color: #666; margin-top: 6px; line-height: 1.6; }
-  .lomba-card .badge {
-    display: inline-block;
-    margin-top: 12px;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--dark);
-    color: #fff;
-    padding: 4px 12px;
-    border-radius: 100px;
-    letter-spacing: 0.5px;
-  }
-  .lomba-card .badge.open { background: #2ecc71; }
-  .lomba-card .badge.soon { background: #f39c12; }
-
   /* JUKNIS */
   .juknis { background: rgba(255,255,255,0.28); backdrop-filter: blur(10px); }
 
@@ -601,40 +555,140 @@
     </div>
   </section>
 
-  <!-- LOMBA -->
-  <section id="lomba">
+ <!-- LOMBA -->
+<section id="lomba">
     <h2 class="section-title reveal">🪁 LOMBA TERSEDIA</h2>
-    <div class="lomba-grid">
 
-      <div class="lomba-card reveal">
-        <div class="img-wrap">🪁</div>
-        <div class="card-body">
-          <h3>Layang Tradisional</h3>
-          <p>Kompetisi layang-layang tradisional khas nusantara dengan penilaian keaslian dan kreativitas motif.</p>
-          <span class="badge open">Buka</span>
-        </div>
-      </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 max-w-7xl mx-auto px-6 items-stretch">
 
-      <div class="lomba-card reveal" style="transition-delay:.1s">
-        <div class="img-wrap">🎨</div>
-        <div class="card-body">
-          <h3>Layang Kreatif</h3>
-          <p>Bebas berkreasi dengan bentuk dan warna inovatif, dinilai dari originalitas dan daya tarik visual.</p>
-          <span class="badge soon">Segera</span>
-        </div>
-      </div>
+        @foreach($lomba as $item)
 
-      <div class="lomba-card reveal" style="transition-delay:.2s">
-        <div class="img-wrap">🏆</div>
-        <div class="card-body">
-          <h3>Layang Beregu</h3>
-          <p>Kompetisi tim dengan formasi layang-layang yang memukau dan koordinasi antar anggota tim.</p>
-          <span class="badge">Tutup</span>
+        <div class="
+            reveal
+            group
+            flex
+            flex-col
+            h-full
+            overflow-hidden
+            rounded-[32px]
+            bg-white/45
+            backdrop-blur-2xl
+            border border-white/50
+            shadow-[0_12px_40px_rgba(0,0,0,0.08)]
+            hover:-translate-y-2
+            hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)]
+            transition-all
+            duration-500
+        ">
+
+            <!-- IMAGE -->
+            <div class="relative h-64 overflow-hidden flex-shrink-0">
+
+                <img
+                    src="{{ asset('storage/'.$item->image) }}"
+                    alt="{{ $item->name }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+                >
+
+                <!-- OVERLAY -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+
+                <!-- STATUS -->
+                <div class="absolute top-5 left-5">
+
+                    <span class="
+                        px-4 py-2
+                        rounded-full
+                        text-[11px]
+                        font-bold
+                        tracking-wide
+                        text-white
+                        shadow-lg
+
+                        @if($item->status == 'open')
+                            bg-emerald-500
+                        @elseif($item->status == 'closed')
+                            bg-red-500
+                        @else
+                            bg-amber-500
+                        @endif
+                    ">
+                        {{ strtoupper($item->status) }}
+                    </span>
+
+                </div>
+
+                <!-- TITLE -->
+                <div class="absolute bottom-0 left-0 w-full p-6">
+
+                    <h3 class="
+                        text-2xl
+                        font-bold
+                        text-white
+                        leading-tight
+                        line-clamp-2
+                        drop-shadow-lg
+                    ">
+                        {{ $item->name }}
+                    </h3>
+
+                </div>
+
+            </div>
+
+            <!-- CONTENT -->
+            <div class="flex flex-col flex-1 p-6">
+
+                <p class="
+                    text-sm
+                    text-gray-600
+                    leading-relaxed
+                    line-clamp-3
+                    min-h-[72px]
+                ">
+                    {{ $item->description }}
+                </p>
+
+                <!-- FOOTER -->
+                <div class="
+                    mt-auto
+                    pt-5
+                    border-t
+                    border-black/5
+                    flex
+                    items-center
+                    justify-between
+                    text-sm
+                    text-gray-500
+                ">
+
+                    <div class="flex items-center gap-2">
+                        <span>📅</span>
+                        <span>
+                            {{ $item->start_date }}
+                        </span>
+                    </div>
+
+                    <div class="
+                        text-3xl
+                        opacity-70
+                        group-hover:rotate-12
+                        transition
+                        duration-300
+                    ">
+                        🪁
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
-      </div>
+
+        @endforeach
 
     </div>
-  </section>
+</section>
 
   <!-- JUKNIS -->
   <section id="juknis" class="juknis">

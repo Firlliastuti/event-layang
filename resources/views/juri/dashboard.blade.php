@@ -2,135 +2,325 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Juri Dashboard</title>
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
+<style>
+    :root{
+        --dark:#1a1a2e;
+        --glass:rgba(255,255,255,0.58);
+    }
+
+    body{
+        font-family:'Fredoka',sans-serif;
+        background: linear-gradient(180deg, #bfe9ff 0%, #e8f8ff 40%, #d4f5c4 80%, #f0fae8 100%);
+        overflow-x:hidden;
+        color:var(--dark);
+    }
+
+    .glass{
+        background:var(--glass);
+        backdrop-filter:blur(18px);
+        -webkit-backdrop-filter:blur(18px);
+        border:1px solid rgba(255,255,255,0.55);
+        box-shadow:0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    .card-hover{
+        transition:all .25s ease;
+    }
+
+    .card-hover:hover{
+        transform:translateY(-4px);
+        box-shadow:0 14px 36px rgba(0,0,0,0.12);
+    }
+
+    .reveal{
+        opacity:0;
+        transform:translateY(20px);
+        transition:all .5s ease;
+    }
+
+    .reveal.visible{
+        opacity:1;
+        transform:none;
+    }
+
+    .cloud{
+        position:absolute;
+        animation:float 16s ease-in-out infinite;
+    }
+
+    @keyframes float{
+        0%,100%{transform:translateX(0)}
+        50%{transform:translateX(24px)}
+    }
+
+    ::-webkit-scrollbar{
+        height:8px;
+        width:8px;
+    }
+
+    ::-webkit-scrollbar-thumb{
+        background:rgba(0,0,0,0.12);
+        border-radius:999px;
+    }
+</style>
 </head>
 
-<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-blue-200 overflow-x-hidden font-sans">
+<body>
 
-<!-- BACKGROUND GLOW -->
-<div class="fixed inset-0 -z-10 overflow-hidden">
-    <div class="absolute w-[500px] h-[500px] bg-purple-300 blur-3xl opacity-30 top-[-100px] left-[-100px]"></div>
-    <div class="absolute w-[400px] h-[400px] bg-blue-300 blur-3xl opacity-30 bottom-[-100px] right-[-100px]"></div>
+<!-- BACKGROUND -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+
+    <div class="absolute top-10 right-10 w-28 h-28 bg-yellow-300 rounded-full blur-3xl opacity-60"></div>
+
+    <div class="absolute -top-20 -left-20 w-[400px] h-[400px] bg-sky-300 opacity-30 blur-3xl rounded-full"></div>
+
+    <div class="absolute bottom-[-100px] right-[-100px] w-[420px] h-[420px] bg-green-200 opacity-30 blur-3xl rounded-full"></div>
+
+    <div class="absolute top-20 left-10 text-4xl opacity-60 cloud">☁️</div>
+    <div class="absolute top-56 right-16 text-3xl opacity-50 cloud" style="animation-delay:2s">☁️</div>
+    <div class="absolute bottom-24 left-1/3 text-2xl opacity-40 cloud" style="animation-delay:4s">☁️</div>
+
+    <div class="absolute top-24 right-1/4 text-2xl animate-bounce">🪁</div>
+    <div class="absolute bottom-24 right-20 text-xl animate-bounce delay-300">🪁</div>
+
 </div>
 
-<div class="min-h-screen">
+<div class="min-h-screen relative z-10">
 
 <!-- NAVBAR -->
-<div class="flex justify-between items-center px-10 py-6">
+<nav class="sticky top-0 z-50 glass border-b border-white/40">
 
-    <div class="text-xl font-semibold">
-        Hello, {{ auth()->user()->name }} 👋
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+
+        <div>
+            <h1 class="font-bold text-lg md:text-xl text-[#1a1a2e]">
+                Hello, {{ auth()->user()->name }} 👋
+            </h1>
+
+            <p class="text-sm text-gray-500">
+                Welcome back judge panel
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+
+            <a href="/juri"
+               class="px-4 py-2 rounded-full bg-[#1a1a2e] text-white text-sm font-semibold">
+               Home
+            </a>
+
+            <a href="/juri/ranking"
+               class="px-4 py-2 rounded-full text-sm font-semibold text-gray-600 hover:bg-black/5 transition">
+               Ranking
+            </a>
+
+            <form action="/logout" method="POST">
+                @csrf
+
+                <button class="px-5 py-2 rounded-full bg-red-500 text-white text-sm font-semibold hover:opacity-90 transition">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
     </div>
 
-    <div class="flex items-center gap-6 text-sm">
-
-        <a href="/juri" class="font-semibold text-black">Home</a>
-
-        <a href="/juri/ranking" class="text-gray-600 hover:text-black">
-            Ranking
-        </a>
-
-        <form action="/logout" method="POST">
-            @csrf
-            <button class="px-5 py-2 bg-black text-white rounded-full hover:scale-105 transition">
-                Logout
-            </button>
-        </form>
-
-    </div>
-
-</div>
+</nav>
 
 <!-- CONTENT -->
-<div class="px-10 pb-10 space-y-10">
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-8 space-y-10">
 
-<!-- STATS -->
-<div class="grid md:grid-cols-5 gap-6">
+    <!-- HEADER -->
+    <div class="reveal">
+        <h2 class="text-3xl md:text-4xl font-bold text-[#1a1a2e]">
+            Dashboard Juri 🏆
+        </h2>
 
-    <div class="card text-center">
-        <div class="text-xl">👥</div>
-        <div class="text-2xl font-bold">{{ $totalPeserta }}</div>
-        <div class="text-xs text-gray-600">Peserta</div>
+        <p class="text-gray-500 mt-2">
+            Kelola penilaian lomba dengan lebih mudah
+        </p>
     </div>
 
-    <div class="card text-center">
-        <div class="text-xl">📁</div>
-        <div class="text-2xl font-bold">{{ $totalKarya }}</div>
-        <div class="text-xs text-gray-600">Karya</div>
+    <!-- STATS -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-5">
+
+        <div class="glass rounded-[26px] p-5 text-center card-hover reveal">
+
+            <div class="text-3xl mb-3">👥</div>
+
+            <div class="text-3xl font-bold text-[#1a1a2e]">
+                {{ $totalPeserta }}
+            </div>
+
+            <div class="text-sm text-gray-500 mt-1">
+                Peserta
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[26px] p-5 text-center card-hover reveal">
+
+            <div class="text-3xl mb-3">📁</div>
+
+            <div class="text-3xl font-bold text-[#1a1a2e]">
+                {{ $totalKarya }}
+            </div>
+
+            <div class="text-sm text-gray-500 mt-1">
+                Karya
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[26px] p-5 text-center card-hover reveal">
+
+            <div class="text-3xl mb-3">🏆</div>
+
+            <div class="text-3xl font-bold text-[#1a1a2e]">
+                {{ $totalLomba }}
+            </div>
+
+            <div class="text-sm text-gray-500 mt-1">
+                Lomba
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[26px] p-5 text-center card-hover reveal">
+
+            <div class="text-3xl mb-3">✅</div>
+
+            <div class="text-3xl font-bold text-green-600">
+                {{ $sudahDinilai }}
+            </div>
+
+            <div class="text-sm text-gray-500 mt-1">
+                Dinilai
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[26px] p-5 text-center card-hover reveal">
+
+            <div class="text-3xl mb-3">⏳</div>
+
+            <div class="text-3xl font-bold text-red-500">
+                {{ $belumDinilai }}
+            </div>
+
+            <div class="text-sm text-gray-500 mt-1">
+                Pending
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="card text-center">
-        <div class="text-xl">🏆</div>
-        <div class="text-2xl font-bold">{{ $totalLomba }}</div>
-        <div class="text-xs text-gray-600">Lomba</div>
-    </div>
+    <!-- LOMBA -->
+    <div class="space-y-5 reveal">
 
-    <div class="card text-center text-green-600">
-        <div class="text-xl">✅</div>
-        <div class="text-2xl font-bold">{{ $sudahDinilai }}</div>
-        <div class="text-xs text-gray-600">Dinilai</div>
-    </div>
+        <div class="flex items-center justify-between">
 
-    <div class="card text-center text-red-500">
-        <div class="text-xl">⏳</div>
-        <div class="text-2xl font-bold">{{ $belumDinilai }}</div>
-        <div class="text-xs text-gray-600">Pending</div>
-    </div>
+            <div>
+                <h2 class="text-2xl font-bold text-[#1a1a2e]">
+                    Semua Lomba 🪁
+                </h2>
 
-</div>
+                <p class="text-sm text-gray-500 mt-1">
+                    Pilih lomba untuk melihat karya peserta
+                </p>
+            </div>
 
-<!-- LOMBA -->
-<div>
-    <h2 class="text-lg font-semibold mb-4">Semua Lomba</h2>
+            <span class="text-sm text-gray-500">
+                {{ $lomba->count() }} lomba
+            </span>
 
-    <div class="flex gap-6 overflow-x-auto pb-4">
+        </div>
 
-        @foreach($lomba as $item)
+        <!-- GRID -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
 
-        <a href="/juri/karya/{{ $item->id }}" class="group">
+            @foreach($lomba as $item)
 
-            <div class="lomba-card relative">
+            <a href="/juri/karya/{{ $item->id }}"
+               class="glass rounded-[28px] overflow-hidden card-hover group reveal">
 
-                <!-- TOP BAR -->
-                <div class="h-2 bg-gradient-to-r from-purple-500 to-blue-500"></div>
+                <!-- TOP -->
+                <div class="h-2 bg-gradient-to-r from-sky-400 via-blue-400 to-green-300"></div>
 
                 <!-- CONTENT -->
-                <div class="p-5 space-y-3">
+                <div class="p-5 flex flex-col h-full">
 
-                    <h3 class="font-semibold text-lg">
+                    <!-- ICON -->
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-200 to-green-100
+                                flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+
+                        🪁
+
+                    </div>
+
+                    <!-- TITLE -->
+                    <h3 class="text-lg font-bold text-[#1a1a2e] line-clamp-1">
                         {{ $item->name }}
                     </h3>
 
-                    <p class="text-sm text-gray-600 line-clamp-2">
+                    <!-- DESC -->
+                    <p class="text-sm text-gray-500 leading-relaxed mt-2 line-clamp-3 flex-1">
                         {{ $item->description ?? 'Lomba menarik menanti kamu!' }}
                     </p>
 
-                    <div class="flex justify-between text-xs text-gray-500 pt-2">
-                        <span>👥 {{ $item->participants_count }}</span>
-                        <span>📁 {{ $item->submissions_count }}</span>
+                    <!-- STATS -->
+                    <div class="flex items-center justify-between mt-5 pt-4 border-t border-black/5">
+
+                        <div class="flex items-center gap-1 text-sm text-gray-500">
+                            👥
+                            <span>{{ $item->participants_count }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-1 text-sm text-gray-500">
+                            📁
+                            <span>{{ $item->submissions_count }}</span>
+                        </div>
+
                     </div>
 
                 </div>
 
-                <!-- GLOW -->
-                <div class="lomba-glow"></div>
+            </a>
 
-            </div>
+            @endforeach
 
-        </a>
-
-        @endforeach
+        </div>
 
     </div>
+
 </div>
 
 </div>
-</div>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if(entry.isIntersecting){
+            entry.target.classList.add('visible');
+        }
+    });
+},{
+    threshold:0.1
+});
+
+document.querySelectorAll('.reveal').forEach(el => {
+    observer.observe(el);
+});
+</script>
 
 </body>
 </html>
