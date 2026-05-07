@@ -12,23 +12,17 @@ return new class extends Migration
     public function up()
 {
     Schema::table('submissions', function (Blueprint $table) {
-
         if (!Schema::hasColumn('submissions', 'competition_id')) {
-            $table->unsignedBigInteger('competition_id')->after('user_id');
+            // Gunakan foreignId agar lebih ringkas dan otomatis jadi unsignedBigInteger
+            $table->foreignId('competition_id')->after('user_id')->constrained();
         }
-
     });
 }
 
-    
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-
+public function down()
+{
     Schema::table('submissions', function (Blueprint $table) {
+        // Hapus foreign key dulu, baru kolomnya
         $table->dropForeign(['competition_id']);
         $table->dropColumn('competition_id');
     });
