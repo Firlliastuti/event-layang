@@ -11,7 +11,7 @@ return new class extends Migration
      */
      public function up()
 {
-    Schema::table('competitions', function (Blueprint $table) {
+    Schema::create('competitions', function (Blueprint $table) {
 
         $table->text('description')->nullable();
         $table->string('image')->nullable();
