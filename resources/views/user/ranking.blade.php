@@ -2,217 +2,435 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ranking</title>
-
-@vite(['resources/css/app.css'])
-
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ranking - Festival Layang 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body { font-family: 'Outfit', sans-serif; }
+  :root {
+    --dark:   #1a1a2e;
+    --accent: #ff6b35;
+    --soft:   'Fredoka', sans-serif;
+    --pixel:  'Press Start 2P', monospace;
+    --card:   rgba(255,255,255,0.60);
+    --shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
 
-    .card-hover {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .card-hover:active {
-        transform: scale(0.985);
-        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    }
+  html { scroll-behavior: smooth; }
 
-    .nav-scroll::-webkit-scrollbar { display: none; }
-    .nav-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  body {
+    font-family: var(--soft);
+    min-height: 100svh;
+    background: linear-gradient(180deg, #bfe9ff 0%, #e8f8ff 40%, #d4f5c4 80%, #f0fae8 100%);
+    overflow-x: hidden;
+    color: var(--dark);
+  }
 
-    .img-zoom { transition: transform 0.5s ease; }
-    .card-hover:active .img-zoom { transform: scale(1.04); }
+  /* BG */
+  .bg-fixed {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .bg-fixed::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 30% at 20% 20%, rgba(255,240,120,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 10%, rgba(191,233,255,0.55) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 90%, rgba(200,245,192,0.45) 0%, transparent 70%);
+  }
+  .sun {
+    position: absolute; top: 50px; right: 40px;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, #ffe066 55%, rgba(255,224,102,0) 80%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 18px rgba(255,224,102,0.28);
+    animation: pulse-sun 4s ease-in-out infinite;
+  }
+  @keyframes pulse-sun { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+  .cloud {
+    position: absolute; font-size: clamp(22px,5vw,38px);
+    animation: drift 18s linear infinite; opacity: 0.7;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.05));
+  }
+  @keyframes drift { 0%{transform:translateX(-50px);} 50%{transform:translateX(28px);} 100%{transform:translateX(-50px);} }
+  .kite-float {
+    position: absolute; font-size: clamp(16px,4vw,28px);
+    animation: float-kite 6s ease-in-out infinite;
+    filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.12));
+  }
+  @keyframes float-kite { 0%,100%{transform:translateY(0) rotate(-8deg);} 50%{transform:translateY(-16px) rotate(8deg);} }
+  .star {
+    position: absolute; width: 5px; height: 5px; background: #fff;
+    border-radius: 50%; animation: twinkle 2.5s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1);} 50%{opacity:1;transform:scale(1.4);} }
 
-    @media (min-width: 640px) {
-        .competition-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1rem;
-        }
-    }
+  /* WRAPPER */
+  .wrapper { position: relative; z-index: 1; }
 
-    @media (min-width: 1024px) {
-        .competition-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-    }
+  /* NAVBAR */
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    gap: 10px;
+  }
+  .nav-hello { font-family: var(--soft); font-size: 15px; font-weight: 700; color: var(--dark); flex-shrink: 0; }
+  .nav-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .nav-link {
+    font-family: var(--soft); font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border-radius: 100px; text-decoration: none;
+    color: #666; transition: background .18s, color .18s; white-space: nowrap;
+  }
+  .nav-link:hover, .nav-link.active { background: rgba(0,0,0,0.07); color: var(--dark); }
+  .btn-logout {
+    font-family: var(--soft); font-size: 13px; font-weight: 700;
+    padding: 8px 18px; border-radius: 100px; background: var(--dark);
+    color: #fff; border: none; cursor: pointer; text-decoration: none;
+    transition: opacity .2s; white-space: nowrap;
+  }
+  .btn-logout:hover { opacity: 0.82; }
+  .hamburger {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 4.5px; padding: 8px; border-radius: 10px;
+    background: rgba(255,255,255,0.4); border: 1px solid rgba(0,0,0,0.10);
+    cursor: pointer; transition: background .2s;
+  }
+  .hamburger span {
+    display: block; width: 18px; height: 2px; background: #333;
+    border-radius: 2px; transition: all .3s cubic-bezier(.4,0,.2,1); transform-origin: center;
+  }
+  .nav-links-desk { display: none; align-items: center; gap: 2px; }
+
+  /* Mobile dropdown */
+  .mobile-menu {
+    display: none; flex-direction: column; gap: 4px;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    padding: 10px 12px 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08); z-index: 200;
+    animation: slideDown .22s ease;
+  }
+  @keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a, .mobile-menu button {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--soft); font-size: 15px; font-weight: 500;
+    color: var(--dark); text-decoration: none;
+    padding: 11px 14px; border-radius: 14px; transition: background .18s;
+    background: none; border: none; cursor: pointer; width: 100%; text-align: left;
+  }
+  .mobile-menu a:hover, .mobile-menu button:hover { background: rgba(0,0,0,0.05); }
+  .mobile-menu .icon {
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.06); border-radius: 10px; font-size: 16px; flex-shrink: 0;
+  }
+  .mobile-menu .logout-row { color: #e74c3c; }
+
+  /* MAIN */
+  .main { padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* PAGE TITLE */
+  .page-title { font-family: var(--soft); font-size: 22px; font-weight: 700; color: var(--dark); }
+
+  /* RANKING GRID */
+  .ranking-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* RANKING CARD */
+  .ranking-card {
+    background: var(--card);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.55);
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .ranking-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.13); }
+
+  /* IMAGE WRAPPER */
+  .img-wrap {
+    position: relative;
+    width: 100%; aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #bfe9ff, #c8f5c0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; overflow: hidden;
+  }
+  .img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* PUBLISHED BADGE */
+  .badge-pub {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 4px 10px; border-radius: 100px; color: #fff;
+  }
+  .badge-pub.published { background: #2ecc71; }
+  .badge-pub.locked    { background: #636e72; }
+
+  /* Subtle bottom fade */
+  .img-fade {
+    position: absolute; inset-x: 0; bottom: 0; height: 40px;
+    background: linear-gradient(to top, rgba(0,0,0,0.12), transparent);
+    z-index: 1;
+  }
+
+  /* OVERLAY hover */
+  .img-overlay-hover {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--soft); font-size: 14px; font-weight: 700; color: #fff;
+    background: rgba(0,0,0,0);
+    transition: background .22s;
+    text-decoration: none;
+  }
+  .img-overlay-hover:hover { background: rgba(0,0,0,0.40); }
+  .img-overlay-hover span { opacity: 0; transition: opacity .22s; }
+  .img-overlay-hover:hover span { opacity: 1; }
+
+  .img-overlay-dim {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--soft); font-size: 14px; font-weight: 700; color: #fff;
+    background: rgba(0,0,0,0.38);
+  }
+
+  /* CARD BODY */
+  .card-body { padding: 16px 18px 18px; }
+  .card-body h3 { font-family: var(--soft); font-size: 16px; font-weight: 700; color: var(--dark); }
+  .card-body p  {
+    font-size: 13px; color: #666; margin-top: 5px; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* TOP USER ROW */
+  .top-user {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 10px; font-size: 12px; color: #888;
+  }
+  .top-user .pts { font-weight: 700; color: var(--dark); }
+
+  /* ACTION BUTTON */
+  .btn-leaderboard {
+    display: block; text-align: center; width: 100%; margin-top: 12px;
+    background: var(--dark); color: #fff;
+    padding: 11px; border-radius: 14px;
+    font-family: var(--soft); font-size: 14px; font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(26,26,46,0.18);
+    transition: transform .18s, box-shadow .18s, opacity .18s;
+  }
+  .btn-leaderboard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,26,46,0.24); }
+  .btn-leaderboard:active { transform: scale(0.98); opacity: 0.9; }
+
+  .btn-locked {
+    display: block; text-align: center; width: 100%; margin-top: 12px;
+    background: rgba(0,0,0,0.06); color: #aaa;
+    padding: 11px; border-radius: 14px;
+    font-family: var(--soft); font-size: 14px; font-weight: 600;
+    border: 1.5px solid rgba(0,0,0,0.08);
+    cursor: not-allowed;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .45s ease, transform .45s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: #aaa; font-size: 14px;
+    background: var(--card);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 22px;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.55);
+  }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+
+  /* RESPONSIVE */
+  @media (min-width: 560px) { .ranking-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 768px) {
+    .nav-links-desk { display: flex; }
+    .hamburger { display: none; }
+    .main { padding: 28px 32px 60px; gap: 24px; }
+    .ranking-grid { grid-template-columns: repeat(3, 1fr); }
+    .page-title { font-size: 26px; }
+  }
+  @media (min-width: 1024px) {
+    .main { max-width: 1100px; margin: 0 auto; }
+  }
 </style>
-
 </head>
+<body>
 
-<body class="bg-slate-50 overflow-x-hidden min-h-screen">
-
-<!-- BACKGROUND — subtle dot pattern, full light -->
-<div class="fixed inset-0 -z-10 bg-gradient-to-br from-sky-50 via-white to-indigo-50">
-    <!-- Soft accent blobs -->
-    <div class="absolute w-[400px] h-[400px] rounded-full bg-sky-100 opacity-60 top-[-120px] right-[-80px]"></div>
-    <div class="absolute w-[300px] h-[300px] rounded-full bg-indigo-100 opacity-50 bottom-[-80px] left-[-60px]"></div>
+<!-- BG -->
+<div class="bg-fixed">
+  <div class="sun"></div>
+  <div class="cloud" style="top:6%;left:3%;animation-duration:16s;">☁️</div>
+  <div class="cloud" style="top:18%;left:62%;animation-duration:20s;animation-delay:-6s;font-size:24px;">☁️</div>
+  <div class="cloud" style="top:70%;left:2%;animation-duration:22s;animation-delay:-3s;font-size:18px;opacity:.4">☁️</div>
+  <div class="kite-float" style="top:12%;left:5%;animation-delay:0s;">🪁</div>
+  <div class="kite-float" style="top:68%;left:82%;animation-delay:3s;font-size:16px;opacity:.5">🪁</div>
+  <div class="star" style="top:8%;left:25%;animation-delay:0s;"></div>
+  <div class="star" style="top:25%;left:78%;animation-delay:.8s;"></div>
+  <div class="star" style="top:55%;left:10%;animation-delay:1.6s;"></div>
+  <div class="star" style="top:78%;left:55%;animation-delay:2.2s;"></div>
 </div>
 
-<div class="min-h-screen flex flex-col">
+<div class="wrapper">
 
-    <!-- ===== NAVBAR ===== -->
-    <div class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-100 shadow-sm">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-hello">Halo, {{ auth()->user()->name }} 👋</div>
 
-        <!-- Row 1: Greeting + Logout -->
-        <div class="flex justify-between items-center px-5 pt-4 pb-2">
-            <div class="text-sm font-semibold text-slate-800">
-                Halo, {{ auth()->user()->name }} 👋
-            </div>
-            <form action="/logout" method="POST">
-                @csrf
-                <button class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600
-                rounded-full text-xs font-semibold border border-slate-200
-                active:scale-95 transition">
-                    Logout
-                </button>
-            </form>
+    <div class="nav-links-desk">
+      <a href="/dashboard-user" class="nav-link">Home</a>
+      <a href="/lomba" class="nav-link">Lomba</a>
+      <a href="/ranking" class="nav-link active">Ranking</a>
+    </div>
+
+    <div class="nav-right">
+      <form action="/logout" method="POST" class="nav-links-desk">
+        @csrf
+        <button type="submit" class="btn-logout">Logout</button>
+      </form>
+      <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu">
+        <span id="h1"></span>
+        <span id="h2"></span>
+        <span id="h3"></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="/dashboard-user" onclick="closeNav()"><span class="icon">🏠</span> Home</a>
+      <a href="/lomba" onclick="closeNav()"><span class="icon">🪁</span> Lomba</a>
+      <a href="/ranking" onclick="closeNav()"><span class="icon">🏆</span> Ranking</a>
+      <form action="/logout" method="POST" style="margin:0">
+        @csrf
+        <button type="submit" class="logout-row"><span class="icon">🚪</span> Logout</button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <h1 class="page-title reveal">🏆 Leaderboard Lomba</h1>
+
+    <!-- RANKING GRID -->
+    <div class="ranking-grid">
+
+      @forelse($competitions as $item)
+
+      <div class="ranking-card reveal">
+
+        <!-- IMAGE -->
+        <div class="img-wrap">
+          🏆
+          <img src="{{ asset('storage/'.$item->image) }}" alt="{{ $item->name }}" loading="lazy">
+
+          <!-- STATUS BADGE -->
+          @if($item->is_published)
+          <div class="badge-pub published">PUBLISHED</div>
+          @else
+          <div class="badge-pub locked">LOCKED</div>
+          @endif
+
+          <div class="img-fade"></div>
+
+          <!-- Overlay -->
+          @if($item->is_published)
+          <a href="/ranking/{{ $item->id }}" class="img-overlay-hover">
+            <span>Lihat Leaderboard →</span>
+          </a>
+          @else
+          <div class="img-overlay-dim">Belum Tersedia</div>
+          @endif
         </div>
 
-        <!-- Row 2: Nav pills -->
-        <div class="nav-scroll flex gap-2 overflow-x-auto px-5 pb-3">
-            <a href="/dashboard-user"
-            class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-medium
-            text-slate-400 bg-slate-100 border border-slate-200
-            active:scale-95 transition">
-                Home
-            </a>
-            <a href="/lomba"
-            class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-medium
-            text-slate-400 bg-slate-100 border border-slate-200
-            active:scale-95 transition">
-                Lomba
-            </a>
-            <a href="/ranking"
-            class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold
-            text-white bg-sky-500 border border-sky-500
-            active:scale-95 transition shadow-sm shadow-sky-200">
-                Ranking
-            </a>
+        <!-- CONTENT -->
+        <div class="card-body">
+          <h3>{{ $item->name }}</h3>
+          <p>{{ $item->description }}</p>
+
+          @if($item->topUser)
+          <div class="top-user">
+            <span>🥇</span>
+            <span>{{ $item->topUser->name }}</span>
+            <span class="pts">({{ $item->topScore }} pts)</span>
+          </div>
+          @endif
+
+          @if($item->is_published)
+          <a href="/ranking/{{ $item->id }}" class="btn-leaderboard">
+            Lihat Leaderboard
+          </a>
+          @else
+          <span class="btn-locked">Belum Tersedia</span>
+          @endif
         </div>
+
+      </div>
+
+      @empty
+
+      <div class="empty-state reveal" style="grid-column:1/-1">
+        <div class="emoji">🏆</div>
+        <p style="font-weight:600;color:#888;">Belum ada ranking tersedia</p>
+        <p style="font-size:12px;color:#bbb;margin-top:4px;">Pantau terus ya!</p>
+      </div>
+
+      @endforelse
 
     </div>
 
-    <!-- ===== CONTENT ===== -->
-    <div class="flex-1 px-4 py-5 space-y-5">
-
-        <!-- TITLE -->
-        <div class="px-1 pt-1">
-            <h1 class="text-xl font-bold text-slate-900">🏆 Leaderboard Lomba</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Lihat siapa yang jadi juara 😏</p>
-        </div>
-
-        <!-- CARDS -->
-        <div class="competition-grid flex flex-col gap-4">
-
-            @forelse($competitions as $item)
-
-            <div class="card-hover bg-white rounded-2xl overflow-hidden
-            border border-slate-100 shadow-sm">
-
-                <!-- IMAGE -->
-                <div class="relative overflow-hidden">
-                    <img
-                        src="{{ asset('storage/'.$item->image) }}"
-                        alt="{{ $item->name }}"
-                        class="img-zoom w-full h-44 object-cover"
-                        loading="lazy"
-                    >
-
-                    <!-- STATUS BADGE -->
-                    @if($item->is_published)
-                    <div class="absolute top-3 left-3 text-xs px-3 py-1 rounded-full
-                    font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                        PUBLISHED
-                    </div>
-                    @else
-                    <div class="absolute top-3 left-3 text-xs px-3 py-1 rounded-full
-                    font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                        LOCKED
-                    </div>
-                    @endif
-
-                    <!-- Subtle bottom fade -->
-                    <div class="absolute inset-x-0 bottom-0 h-10
-                    bg-gradient-to-t from-black/10 to-transparent"></div>
-                </div>
-
-                <!-- CONTENT -->
-                <div class="p-4 space-y-2">
-
-                    <h3 class="font-bold text-base text-slate-900 leading-snug">
-                        {{ $item->name }}
-                    </h3>
-
-                    <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {{ $item->description }}
-                    </p>
-
-                    <!-- TOP USER -->
-                    @if($item->topUser)
-                    <div class="flex items-center gap-1.5 text-xs">
-                        <span>🥇</span>
-                        <span class="text-slate-500">{{ $item->topUser->name }}</span>
-                        <span class="font-semibold text-slate-700">
-                            ({{ $item->topScore }} pts)
-                        </span>
-                    </div>
-                    @endif
-
-                    <!-- BUTTON -->
-                    @if($item->is_published)
-
-                    <a href="/ranking/{{ $item->id }}"
-                    class="block text-center w-full mt-1
-                    bg-sky-500 hover:bg-sky-600 text-white
-                    py-2.5 rounded-xl text-sm font-semibold
-                    shadow-sm shadow-sky-100
-                    active:scale-95 transition">
-                        Lihat Leaderboard
-                    </a>
-
-                    @else
-
-                    <button disabled
-                    class="w-full mt-1 bg-slate-100 text-slate-400
-                    py-2.5 rounded-xl text-sm font-medium
-                    border border-slate-200 cursor-not-allowed">
-                        Belum Tersedia
-                    </button>
-
-                    @endif
-
-                </div>
-
-            </div>
-
-            @empty
-
-            <!-- EMPTY STATE -->
-            <div class="col-span-full flex flex-col items-center justify-center
-            py-16 text-center bg-white rounded-2xl border border-slate-100">
-                <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center
-                justify-center text-3xl mb-4 border border-slate-100">
-                    🏆
-                </div>
-                <p class="text-slate-600 text-sm font-semibold">Belum ada ranking tersedia</p>
-                <p class="text-slate-400 text-xs mt-1">Pantau terus ya!</p>
-            </div>
-
-            @endforelse
-
-        </div>
-
-    </div>
-
-    <div class="h-6"></div>
+  </main>
 
 </div>
+
+<script>
+  // HAMBURGER
+  let navOpen = false;
+  function toggleNav() {
+    navOpen = !navOpen;
+    const menu = document.getElementById('mobile-menu');
+    const h1 = document.getElementById('h1');
+    const h2 = document.getElementById('h2');
+    const h3 = document.getElementById('h3');
+    menu.classList.toggle('open', navOpen);
+    h1.style.transform = navOpen ? 'translateY(6.5px) rotate(45deg)' : '';
+    h2.style.opacity   = navOpen ? '0' : '1';
+    h2.style.transform = navOpen ? 'scaleX(0)' : '';
+    h3.style.transform = navOpen ? 'translateY(-6.5px) rotate(-45deg)' : '';
+  }
+  function closeNav() {
+    navOpen = false;
+    document.getElementById('mobile-menu').classList.remove('open');
+    ['h1','h2','h3'].forEach(id => { document.getElementById(id).style.transform = ''; });
+    document.getElementById('h2').style.opacity = '1';
+  }
+  document.addEventListener('click', e => {
+    if (navOpen && !document.querySelector('.navbar').contains(e.target)) closeNav();
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(el => {
+      if (el.isIntersecting) { el.target.classList.add('visible'); observer.unobserve(el.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
 
 </body>
 </html>

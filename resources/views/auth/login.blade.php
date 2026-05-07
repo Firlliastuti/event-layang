@@ -259,7 +259,12 @@
   <div class="logo">🪁 FESTIVAL<span> 2026</span></div>
   <h2>Login</h2>
 
+
+  
+
+
   <form method="POST" action="/login">
+     @csrf
     <!-- ganti dengan input hidden CSRF jika pakai Laravel -->
     <!-- <input type="hidden" name="_token" value="..."> -->
 

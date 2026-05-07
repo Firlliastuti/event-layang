@@ -281,7 +281,8 @@
 
   <!-- NAVBAR -->
   <nav class="navbar">
-    <div class="nav-hello">Halo, Pengguna 👋</div>
+    <div class="nav-hello">Halo, {{ auth()->user()->name }} 👋</div>
+
 
     <div class="nav-links-desk">
       <a href="/dashboard-user" class="nav-link">Home</a>
@@ -291,6 +292,7 @@
 
     <div class="nav-right">
       <form action="/logout" method="POST" class="nav-links-desk">
+         @csrf
         <button type="submit" class="btn-logout">Logout</button>
       </form>
       <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu">

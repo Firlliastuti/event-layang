@@ -346,9 +346,10 @@
 
 <div class="wrapper">
 
-  <!-- NAVBAR -->
+ <!-- NAVBAR -->
   <nav class="navbar">
-    <div class="nav-hello">Halo, Pengguna 👋</div>
+    <div class="nav-hello">Halo, {{ auth()->user()->name }} 👋</div>
+
 
     <!-- Desktop links -->
     <div class="nav-links-desk">
@@ -361,6 +362,7 @@
       <!-- Desktop logout -->
       <form action="/logout" method="POST" class="nav-links-desk">
         <button type="submit" class="btn-logout">Logout</button>
+         @csrf
       </form>
       <!-- Hamburger -->
       <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu">

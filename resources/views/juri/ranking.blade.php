@@ -18,18 +18,22 @@
     <div class="absolute w-[400px] h-[400px] bg-blue-300 blur-3xl opacity-30 bottom-[-100px] right-[-100px]"></div>
 </div>
 
-<!-- NAVBAR (SAMAIN DENGAN DASHBOARD) -->
-<div class="navbar">
+<div class="min-h-screen">
 
-    <h1 class="font-semibold text-lg">
-        Hello Juri 👋
-    </h1>
+<!-- NAVBAR -->
+<div class="flex justify-between items-center px-10 py-6">
 
-    <div class="flex gap-6 text-sm items-center">
+    <div class="text-xl font-semibold">
+        Hello, {{ auth()->user()->name }} 👋
+    </div>
 
-        <a href="/juri" class="text-gray-600 hover:text-black transition">Home</a>
+    <div class="flex items-center gap-6 text-sm">
 
-        <a href="/juri/ranking" class="font-semibold text-black">Ranking</a>
+        <a href="/juri" class="font-semibold text-black">Home</a>
+
+        <a href="/juri/ranking" class="text-gray-600 hover:text-black">
+            Ranking
+        </a>
 
         <form action="/logout" method="POST">
             @csrf
