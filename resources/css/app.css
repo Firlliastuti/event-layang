@@ -1,0 +1,217 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  img,
+  picture,
+  video,
+  svg {
+    @apply max-w-full h-auto;
+  }
+}
+
+@layer components {
+  .navbar {
+    @apply bg-white/40 backdrop-blur-2xl rounded-full border border-white/70 shadow-lg;
+  }
+
+  .card {
+    @apply bg-white/80 backdrop-blur-xl rounded-[32px] p-6 shadow-2xl;
+  }
+
+  .card-step {
+    @apply bg-white/50 backdrop-blur-xl rounded-[18px] p-5 text-center transition-transform duration-300;
+  }
+
+  .card-step:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-hover {
+    transition: all 0.4s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.2), 0 0 70px rgba(168,85,247,0.35);
+  }
+
+  .btn {
+    @apply rounded-full px-5 py-3 transition duration-300;
+  }
+
+  .btn-dark {
+    @apply bg-black text-white;
+  }
+
+  .btn-light {
+    @apply bg-white/60;
+  }
+
+  .top-card,
+  .ranking-card,
+  .lomba-card {
+    @apply bg-white/70 backdrop-blur-xl rounded-3xl transition duration-300;
+  }
+
+  .top-card:hover,
+  .ranking-card:hover,
+  .lomba-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  .score {
+    font-size: 3.5rem;
+    font-weight: 700;
+  }
+
+  .glow {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2),
+                0 0 40px rgba(168,85,247,0.4);
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: black;
+  }
+
+  .animate-fadeIn,
+  .animate-fade-in {
+    animation: fadeIn 0.4s ease;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+  }
+
+  .bg img {
+    @apply w-full h-full object-cover;
+    filter: blur(12px) brightness(1.1);
+    transform: scale(1.1);
+  }
+
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.25);
+  }
+
+  .float {
+    position: absolute;
+    animation: float 10s infinite ease-in-out;
+  }
+
+  .cloud {
+    position: absolute;
+    font-size: 26px;
+    opacity: 0.6;
+    animation: move 20s linear infinite;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 9999px;
+    animation: twinkle 3s infinite alternate;
+  }
+
+  .font-pixel {
+    font-family: 'Press Start 2P', cursive;
+  }
+
+  .font-soft {
+    font-family: 'Fredoka', sans-serif;
+  }
+
+  .hero {
+    @apply min-h-screen flex items-center p-8 md:p-20;
+  }
+
+  .lomba,
+  .juknis,
+  .about {
+    @apply py-24 px-8 md:px-20;
+  }
+
+  .karya-wrapper {
+    @apply mx-auto mt-6 max-w-6xl px-4 pb-10 sm:px-6 md:mt-8 lg:mt-10;
+  }
+
+  .karya-heading {
+    @apply mb-5 sm:mb-6;
+  }
+
+  .karya-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6;
+  }
+
+  .karya-photo {
+    @apply h-52 w-full object-cover transition duration-500 group-hover:scale-105 md:h-48 lg:h-44;
+  }
+
+  .karya-title {
+    @apply text-base font-semibold leading-snug text-gray-800 sm:text-lg;
+  }
+
+  .karya-button {
+    @apply mt-4 block rounded-xl bg-black px-4 py-2.5 text-center text-sm font-medium text-white transition hover:scale-105 sm:py-2;
+  }
+}
+
+@layer utilities {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-25px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes move {
+    0% {
+      transform: translateX(-10vw);
+    }
+    100% {
+      transform: translateX(110vw);
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
