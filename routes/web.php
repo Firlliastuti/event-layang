@@ -77,7 +77,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->prefix('admin')->group(function () {
-    Route::post('/admin/lomba/{id}/finish', [LombaController::class, 'finish']);
+    Route::post('/admin/lomba/{id}/finish', [CompetitionController::class, 'finish']);
 
     // DASHBOARD
     Route::get('/', [AdminController::class, 'dashboard']);
